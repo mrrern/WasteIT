@@ -69,6 +69,49 @@ El MVP de WasteID se centrará en visualizar la "ruta" completa del e-waste y of
 - Visualización de datos: Plotly, Matplotlib u otras librerías compatibles con Reflex
 - Base de datos: Por definir (ej. PostgreSQL + PostGIS para mapeo)
 
+## Requisitos de despliegue
+
+Estos son los requisitos mínimos y pasos recomendados para desplegar el proyecto en un entorno local o de prueba.
+
+- Versión de Python: 3.13.3 (requerida). Asegúrate de usar exactamente esta versión para evitar incompatibilidades.
+- Git: para clonar el repositorio y gestionar ramas.
+- pip: gestor de paquetes de Python.
+- Entorno de base de datos (opcional para desarrollo estático): PostgreSQL (+ PostGIS si se usan mapas avanzados).
+- Redis (opcional): recomendado si se usan colas o caching en producción.
+
+Recomendación rápida (entorno virtual y dependencias):
+
+```bash
+# Crear y activar un entorno virtual con Python 3.13.3
+python3.13 -m venv env
+source env/bin/activate
+
+# Actualizar pip e instalar dependencias desde el archivo de requerimientos
+python -m pip install --upgrade pip
+pip install -r requeriments.txt
+```
+
+Notas:
+- El repositorio contiene un archivo llamado `requeriments.txt` (si prefieres, puedes renombrarlo a `requirements.txt`). Asegúrate de que ese archivo liste las dependencias necesarias (por ejemplo: reflex, fastapi, uvicorn, plotly, pandas, etc.) antes de ejecutar `pip install -r`.
+- Para ejecutar el backend en desarrollo se suele usar Uvicorn:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+- Para despliegue en producción se recomienda usar un servidor ASGI (uvicorn/gunicorn+uvicorn workers) detrás de un proxy (nginx) y configurar variables de entorno (.env) para credenciales y conexión a la base de datos.
+- Si vas a usar PostgreSQL/PostGIS, instala las dependencias del sistema (ej. `libpq-dev` en Debian/Ubuntu) antes de instalar paquetes Python que las dependan.
+
+Ejemplo de variables de entorno que convendría definir en producción:
+
+```env
+DATABASE_URL=postgresql://user:password@host:5432/dbname
+SECRET_KEY=tu_secreto_largo_aqui
+REDIS_URL=redis://localhost:6379/0
+```
+
+Si quieres, puedo: (a) generar o corregir `requeriments.txt` con un conjunto mínimo de dependencias, (b) añadir un ejemplo `.env.example`, o (c) documentar comandos de despliegue más avanzados (Docker, systemd, etc.).
+
 ## Cómo contribuir
 
 Este es un proyecto open source nacido del reto "E-Waste 360°". Las contribuciones son bienvenidas. Próximamente se añadirá una guía de contribución con instrucciones para desarrolladores, formato de datos y ejemplos.
